@@ -1,0 +1,5 @@
+.gradle/
+build/
+testdb.mv.db
+testdb.trace.db
+setup.py

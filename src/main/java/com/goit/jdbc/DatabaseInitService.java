@@ -1,26 +1,34 @@
 package com.goit.jdbc;
 
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.sql.Connection;
-import java.sql.Statement;
+import java.sql.PreparedStatement;
 
+/**
+ * Reads {@code sql/init_db.sql} and executes the statements against the database
+ * to create the tables and relations described there.
+ */
 public class DatabaseInitService {
+
+    private static final String INIT_SQL_PATH = "sql/init_db.sql";
+
     public static void main(String[] args) {
         Connection conn = Database.getInstance().getConnection();
         try {
-            String sqlArr[] = new String(Files.readAllBytes(Paths.get("sql/init_db.sql"))).split(";");
-            for (String sql : sqlArr) {
-                if (!sql.trim().isEmpty()) {
-                    try (java.sql.PreparedStatement st = conn.prepareStatement(sql.trim())) {
-                        st.execute();
-                    }
+            String script = new String(Files.readAllBytes(Paths.get(INIT_SQL_PATH)));
+            for (String sql : script.split(";")) {
+                String trimmed = sql.trim();
+                if (trimmed.isEmpty()) {
+                    continue;
+                }
+                try (PreparedStatement st = conn.prepareStatement(trimmed)) {
+                    st.execute();
                 }
             }
             System.out.println("Database initialized successfully!");
         } catch (Exception e) {
-            e.printStackTrace();
+            throw new RuntimeException("Failed to initialize database", e);
         }
     }
 }

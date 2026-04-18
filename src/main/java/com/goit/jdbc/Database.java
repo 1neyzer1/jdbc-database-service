@@ -4,22 +4,34 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
-public class Database {
-    private static final Database INSTANCE = new Database();
-    private Connection connection;
+/**
+ * Singleton utility class that encapsulates the connection to the H2 database.
+ * The connection is established lazily on first call to {@link #getInstance()}
+ * and reused for all subsequent calls.
+ */
+public final class Database {
+
+    private static final String JDBC_URL = "jdbc:h2:./testdb;MODE=MySQL;DB_CLOSE_DELAY=-1";
+    private static final String USER = "sa";
+    private static final String PASSWORD = "";
+
+    private static Database instance;
+
+    private final Connection connection;
 
     private Database() {
         try {
-            // Updated JDBC URL to specify the database location, maybe memory or file. Let's use a file for persistence.
-            // Using H2 local file db in the project directory
-            connection = DriverManager.getConnection("jdbc:h2:./testdb");
+            this.connection = DriverManager.getConnection(JDBC_URL, USER, PASSWORD);
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Failed to connect to the database", e);
         }
     }
 
-    public static Database getInstance() {
-        return INSTANCE;
+    public static synchronized Database getInstance() {
+        if (instance == null) {
+            instance = new Database();
+        }
+        return instance;
     }
 
     public Connection getConnection() {
